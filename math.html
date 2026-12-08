@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('cw_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Tutor | Curious Works</title>
+<meta name="description" content="A free AI math tutor from Curious Works, from pre-algebra to calculus and statistics: step-by-step solutions, graphs, diagrams and practice.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap">
+<style>
+/* VOICE: a patient teacher's worked solution: calm, exact, encouraging
+   IDEA: a sheet of graph paper; every answer reads like a solution written on it, final result boxed in red pen
+   PICTURE: live graphs and diagrams drawn right into the conversation; the Grapher is a full sheet
+   COLOUR and TYPE: white paper, blue grid ink, red pen accent; Figtree for words, KaTeX for math
+   LAYOUT: slim header with tabs, centred column of messages, composer pinned to the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f7faff,#070b14);--paper:light-dark(#e9eff9,#0c1220);--line:light-dark(#d5dfee,#1c2638);--grid:light-dark(rgba(28,111,212,.07),rgba(58,168,255,.06));--ink:light-dark(#0f1a2e,#eef3fb);--mut:light-dark(#4a5873,#a9b4c9);--blue:light-dark(#1c6fd4,#3aa8ff);--onblue:light-dark(#ffffff,#041022);--red:light-dark(#d63a2f,#ff7468);--c1:light-dark(#1c6fd4,#3aa8ff);--c2:light-dark(#dc2626,#ff7468);--c3:light-dark(#15803d,#4ade80);--c4:light-dark(#7c3aed,#b794ff);--c5:light-dark(#ea580c,#ffa45c);--user:light-dark(#dbe8fb,#11213a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,'Segoe UI',system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:flex;flex-direction:column;height:100dvh}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em;margin-right:auto}.brand .wm{height:18px;width:auto}.brand .div{width:1px;height:22px;background:var(--line)}
+.brand{color:inherit;text-decoration:none}.brand img.mk{height:32px;width:auto;flex:none}.themeb{width:40px;height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;display:grid;place-items:center;color:var(--mut)}.themeb svg{width:20px;height:20px}.themeb:hover{color:var(--blue);border-color:var(--blue)}
+.brand small{font-weight:600;color:var(--mut);font-size:13px}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font-weight:600;font-size:14px;color:var(--mut);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ghost{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px;min-height:40px}
+.ghost:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:600px){.brand small,.brand .wm,.brand .div{display:none}.top{gap:8px}}
+</style>
+<header class="top">
+  <a class="brand" href="index.html" title="Back to Curious Works">
+    <img class="mk" src="assets/logo-mark.png" alt="" onerror="this.remove()">
+    <img class="wm" src="assets/wordmark.png" alt="Curious Works" onerror="this.remove()">
+    <span class="div"></span>
+    <span>Math Tutor <small>Pre-Algebra to Calculus</small></span>
+  </a>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" id="tabTutor" aria-pressed="true">Tutor</button>
+    <button type="button" id="tabGraph" aria-pressed="false">Grapher</button>
+  </div>
+  <button type="button" class="ghost" id="newChat">New chat</button>
+  <button type="button" class="themeb" id="themeBtn" aria-label="Switch theme"></button>
+</header>
+
+<style>
+.pane{flex:1;display:flex;flex-direction:column;min-height:0}
+.pane[hidden]{display:none}
+.feed{flex:1;overflow-y:auto;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.col{max-width:860px;margin:0 auto;padding:24px max(4vw,14px) 32px}
+.msg{margin:0 0 22px}
+.msg.user{display:flex;justify-content:flex-end}
+.bub{background:var(--user);border-radius:16px 16px 4px 16px;padding:10px 15px;max-width:min(560px,88%);white-space:pre-wrap;overflow-wrap:anywhere}
+.bub img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:8px}
+.ans{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ans>:first-child{margin-top:0}.ans>:last-child{margin-bottom:0}
+.ans h1,.ans h2,.ans h3{font-size:18px;line-height:1.3;margin:18px 0 6px}
+.ans p,.ans li{overflow-wrap:break-word}
+.ans table{border-collapse:collapse;margin:10px 0;display:block;overflow-x:auto}
+.ans th,.ans td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.ans code{background:var(--paper);padding:1px 5px;border-radius:5px;font-size:.92em}
+.ans pre{background:var(--paper);padding:10px;border-radius:8px;overflow-x:auto}
+.katex{font-size:1.08em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:10px 0}
+.katex .fbox{border-color:var(--red)!important;border-width:1.5px!important}
+.think{color:var(--mut);display:flex;align-items:center;gap:8px}
+.think::before{content:"";width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{border:0;background:none;color:var(--mut);font-size:13px;padding:4px 8px;border-radius:6px;min-height:32px}
+.acts button:hover{color:var(--blue);background:var(--paper)}
+.gpend{color:var(--mut);font-size:14px;padding:18px;border:1px dashed var(--line);border-radius:12px;margin:10px 0}
+.gerr{color:var(--mut);font-size:14px;font-style:italic}
+</style>
+
+<main class="pane" id="tutor">
+  <div class="feed" id="feed">
+    <div class="col" id="col">
+      <style>
+      .hello{padding:8px 0 4px}
+      .hello h1{font-family:Sora,Inter,sans-serif;font-size:clamp(28px,4.4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+      .hello p{color:var(--mut);margin:0 0 16px;max-width:60ch}
+      .demo{margin:0 0 18px}
+      .starts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+      .starts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:44px;font-size:15px;line-height:1.4}
+      .starts button:hover{border-color:var(--blue)}
+      .starts b{display:block;font-size:12px;color:var(--blue);font-weight:700;margin-bottom:2px}
+      .step{font-family:Sora,Inter,sans-serif;font-size:15px;color:var(--mut);font-weight:600;margin:18px 0 10px}
+      .subjects{display:flex;flex-wrap:wrap;gap:8px}
+      .subjects button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;min-height:44px}
+      .subjects button:hover{border-color:var(--blue)}
+      .subjects button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--onblue)}
+      .topics{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+      .topics button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 13px;font-size:14px;font-weight:600;min-height:36px}
+      .topics button:hover{color:var(--blue);border-color:var(--blue)}
+      </style>
+      <section class="hello" id="hello">
+        <h1 id="hi">Ask any math question. Get it written out and drawn.</h1>
+        <p>Step-by-step solutions with real fractions, equations and formulas, plus graphs and diagrams whenever they help. Pick what you're working on, then type a problem, snap a photo of your homework, or try a starter.</p>
+        <h2 class="step">What are you working on?</h2>
+        <div class="subjects" id="subjChips" role="group" aria-label="Subject"></div>
+        <div class="demo" id="demo"></div>
+        <h2 class="step">Try one of these</h2>
+        <div class="starts" id="starts"></div>
+        <div class="topics" id="topics"></div>
+      </section>
+      <div id="msgs"></div>
+    </div>
+  </div>
+
+  <style>
+  .dock{border-top:1px solid var(--line);background:var(--bg);padding:10px max(4vw,14px) 12px}
+  .dock .in{max-width:860px;margin:0 auto}
+  .keys{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .keys button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:8px;min-width:40px;min-height:36px;padding:0 10px;font-size:15px}
+  .keys button:hover{border-color:var(--blue)}
+  .box{display:flex;align-items:flex-end;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 8px;background:var(--bg)}
+  .box:focus-within{border-color:var(--blue)}
+  .box textarea{flex:1;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.5;max-height:180px;padding:8px 4px}
+  .icon{border:0;background:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
+  .icon:hover{background:var(--paper);color:var(--ink)}
+  .send{border:0;background:var(--blue);color:var(--onblue);height:42px;padding:0 18px;border-radius:10px;font-weight:700;flex:none}
+  .send.stop{background:var(--red)}
+  .send:disabled{opacity:.45;cursor:default}
+  .opts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mut)}
+  .opts .seg button{font-size:13px;padding:4px 10px;min-height:30px}
+  .subj select{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 8px;font-size:14px;font-weight:600;min-height:34px;color:var(--ink)}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .opts input{width:16px;height:16px;accent-color:var(--blue)}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 4px;margin-bottom:8px;font-size:13px}
+  .chip img{width:40px;height:40px;object-fit:cover;border-radius:6px}
+  .chip button{border:0;background:none;width:28px;height:28px;border-radius:6px}
+  .fine{margin:8px 0 0;font-size:12px;color:var(--mut);line-height:1.4}
+  .fine button{border:0;background:none;color:var(--blue);padding:0;font-size:12px;text-decoration:underline;cursor:pointer}
+  .banner{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--mut);margin-bottom:8px}
+  </style>
+  <div class="dock">
+    <div class="in">
+      <div class="banner" id="banner" hidden></div>
+      <div id="chipRow"></div>
+      <div class="keys" id="keys" aria-label="Math symbols"></div>
+      <form class="box" id="form">
+        <button type="button" class="icon" id="attach" aria-label="Attach a photo of a problem" title="Attach a photo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
+        </button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <textarea id="q" rows="1" placeholder="Type a math question…" aria-label="Your question"></textarea>
+        <button type="submit" class="send" id="sendBtn">Ask</button>
+      </form>
+      <div class="opts">
+        <label class="subj">Subject <select id="subj" aria-label="Subject"></select></label>
+        <div class="seg" role="group" aria-label="Help style">
+          <button type="button" data-mode="explain" aria-pressed="true">Full solution</button>
+          <button type="button" data-mode="hint" aria-pressed="false">Hints only</button>
+          <button type="button" data-mode="quiz" aria-pressed="false">Quiz me</button>
+        </div>
+      </div>
+      <p class="fine"><span id="who"></span>Free AI tutor powered by Google Gemini. AI can make mistakes, so check important answers. Please don't share personal information; on the free plan Google may use questions to improve its products.</p>
+    </div>
+  </div>
+</main>
+
+<style>
+.gpane{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+.side{border-right:1px solid var(--line);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.side h2{font-size:15px;margin:0;color:var(--mut);font-weight:700}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:6px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--bg)}
+.row:focus-within{border-color:var(--blue)}
+.dot{width:34px;height:34px;border-radius:8px;border:0;display:grid;place-items:center}
+.dot i{width:16px;height:16px;border-radius:50%;border:3px solid currentColor;display:block}
+.dot.off i{background:none;opacity:.35}.dot:not(.off) i{background:currentColor}
+.row input{width:100%;border:0;outline:0;background:none;font-size:16px;padding:6px 2px}
+.row .pv{grid-column:2;font-size:15px;min-height:4px;overflow-x:auto;color:var(--ink)}
+.row .x{width:34px;height:34px;border:0;background:none;color:var(--mut);border-radius:8px;font-size:18px}
+.row .x:hover{background:var(--paper)}
+.add{border:1px dashed var(--line);background:none;border-radius:12px;min-height:44px;font-weight:600;color:var(--blue)}
+.sl{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) 56px;gap:10px;align-items:center}
+.sl b{font-family:KaTeX_Math,serif;font-style:italic;font-size:18px;font-weight:400}
+.sl input[type=range]{width:100%;accent-color:var(--blue)}
+.sl input[type=number]{width:56px;border:1px solid var(--line);border-radius:6px;padding:3px 4px;background:var(--bg);font-size:14px}
+.help{font-size:13px;color:var(--mut);line-height:1.5}
+.help code{background:var(--paper);padding:1px 4px;border-radius:4px}
+.sheet{padding:12px;min-height:0;display:flex}
+.sheet>.gwrap{flex:1}
+@media(max-width:760px){.gpane{grid-template-columns:1fr;grid-template-rows:minmax(300px,55%) auto;overflow-y:auto}.sheet{order:-1;height:55vh}.side{border-right:0;border-top:1px solid var(--line);overflow:visible}}
+</style>
+<section class="pane" id="grapher" hidden>
+  <div class="gpane">
+    <aside class="side">
+      <h2>Expressions</h2>
+      <div id="rows" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" class="add" id="addRow">+ Add expression</button>
+      <div id="sliders" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="help">Try <code>y = x^2 - 3</code>, <code>d/dx(x^3)</code>, <code>r = 2sin(3θ)</code>, <code>(cos(t), sin(2t))</code>, <code>dy/dx = x - y</code>, <code>x = 2</code>, or a point <code>(1, 4)</code>. Letters like <code>a</code> or <code>k</code> become sliders. Drag to pan, scroll or use + / − to zoom.</p>
+    </aside>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</section>
+
+<style>
+.gwrap{margin:12px 0;position:relative}
+.gtitle{font-weight:700;font-size:15px;margin:0 0 6px}
+.gfig{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);touch-action:pan-y;user-select:none;cursor:grab}
+.gfig:active{cursor:grabbing}
+.gwrap.fill{display:flex;flex-direction:column;margin:0}.gwrap.fill .gfig{flex:1;touch-action:none}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gov{position:absolute;inset:0;pointer-events:none}
+.glab{position:absolute;white-space:nowrap;font-size:14px;line-height:1.2;padding:1px 3px;border-radius:4px;background:color-mix(in srgb,var(--bg) 78%,transparent)}
+.glab.ne{transform:translate(5px,calc(-100% - 5px))}.glab.nw{transform:translate(calc(-100% - 5px),calc(-100% - 5px))}
+.glab.se{transform:translate(5px,5px)}.glab.sw{transform:translate(calc(-100% - 5px),5px)}
+.glab.n{transform:translate(-50%,calc(-100% - 6px))}.glab.s{transform:translate(-50%,6px)}
+.glab.e{transform:translate(7px,-50%)}.glab.w{transform:translate(calc(-100% - 7px),-50%)}.glab.c{transform:translate(-50%,-50%)}
+.gleg{position:absolute;left:8px;top:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;display:flex;flex-direction:column;gap:2px;max-width:70%}
+.gleg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.gleg i{width:14px;height:3px;border-radius:2px;flex:none}
+.grd{position:absolute;right:8px;bottom:8px;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:1px 6px;border-radius:5px;pointer-events:none;font-variant-numeric:tabular-nums}
+.grd:empty{display:none}
+.gdot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--c1);pointer-events:none;display:none}
+.gbar{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.gbar button{border:1px solid var(--line);background:var(--bg);border-radius:7px;min-width:32px;height:32px;font-size:13px;font-weight:700;padding:0 8px;color:var(--mut)}
+.gbar button:hover{color:var(--blue);border-color:var(--blue)}
+.gwrap.big{position:fixed;inset:0;z-index:50;margin:0;background:var(--bg);padding:14px;display:flex;flex-direction:column}
+.gwrap.big .gfig{flex:1;height:auto!important;touch-action:none}
+</style>
+
+</div>
+
+
+<style>
+.gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+.gate[hidden]{display:none}
+.gate form{width:min(440px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);display:grid;gap:14px}
+.gate h2{font-family:Sora,Inter,sans-serif;font-size:26px;line-height:1.15;margin:0}
+.gate p{margin:0;color:var(--mut);font-size:15px}
+.gate label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.gate input,.gate select{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px;color:var(--ink)}
+.gate input:focus,.gate select:focus{border-color:var(--blue);outline:0}
+.gate .go{border:0;background:var(--blue);color:var(--onblue);border-radius:10px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer}
+.gate .go:disabled{opacity:.5}
+.gate small{color:var(--mut);font-size:12px;line-height:1.45}
+.gate .gerr2{color:var(--red);font-size:14px;min-height:0}
+</style>
+<div class="gate" id="gate" hidden>
+  <form id="gateForm">
+    <h2>Welcome to the Curious Works Math Tutor</h2>
+    <p>Sign in to start. It takes five seconds and there's no password.</p>
+    <label>First name or nickname <input id="gName" maxlength="40" autocomplete="given-name" required></label>
+    <label>Grade <select id="gGrade" required><option value="">Choose your grade</option></select></label>
+    <div class="gerr2" id="gErr" role="alert"></div>
+    <button class="go" id="gGo">Start learning</button>
+    <small>We only use this to count how many people use the tutor. Your questions are never saved.</small>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+<script>
+/* ===== SETUP: paste your Cloudflare Worker address between the quotes ===== */
+const API_URL = 'https://calculus-tutor.abhayasriadibhatla.workers.dev/'; // e.g. 'https://calculus-tutor.yourname.workers.dev'
+/* ======================================================================== */
+{
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const fmt = v => { if (!isFinite(v)) return '—'; if (Math.abs(v) < 1e-10) return '0'; return String(parseFloat(v.toPrecision(5))).replace('-', '−'); };
+
+/* ---------- math typesetting ---------- */
+function tex(s, display) {
+  if (!window.katex) return '<code>' + esc(s) + '</code>';
+  try { return katex.renderToString(s, {displayMode: display, throwOnError: false, strict: 'ignore', output: 'html'}); }
+  catch { return '<code>' + esc(s) + '</code>'; }
+}
+function inlineRich(s) {
+  s = String(s);
+  if (!s.includes('$')) return /\\[a-zA-Z]/.test(s) ? tex(s, false) : esc(s);
+  return s.split(/(\$[^$]+\$)/).map(p => p.length > 2 && p[0] === '$' && p.endsWith('$') ? tex(p.slice(1, -1), false) : esc(p)).join('');
+}
+function renderMarkdown(src) {
+  const maths = [], graphs = [];
+  let s = src.replace(/```graph[^\n]*\n([\s\S]*?)```/g, (_, g) => { graphs.push(g); return '\n\n@@G' + (graphs.length - 1) + '@@\n\n'; });
+  s = s.replace(/```graph[\s\S]*$/, '\n\n@@GP@@\n\n');
+  const put = (t, d) => { maths.push([t, d]); return '@@M' + (maths.length - 1) + '@@'; };
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => put(t, true))
+       .replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => put(t, true))
+       .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => put(t, false))
+       .replace(/(^|[^\\])\$([^$\n]+?)\$/g, (_, a, t) => a + put(t, false));
+  s = s.replace(/\$\$[\s\S]*$/, m => '\n\n`' + m.replace(/`/g, '') .slice(0, 60) + '…`');
+  let html = window.marked ? marked.parse(s, {gfm: true, breaks: false}) : '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>';
+  html = window.DOMPurify ? DOMPurify.sanitize(html) : esc(s);
+  html = html.replace(/@@M(\d+)@@/g, (_, i) => { const m = maths[+i]; return m ? tex(m[0], m[1]) : ''; });
+  html = html.replace(/(?:<p>\s*)?@@G(\d+)@@(?:\s*<\/p>)?/g, (_, i) => '<div class="gph" data-g="' + i + '"></div>');
+  html = html.replace(/(?:<p>\s*)?@@GP@@(?:\s*<\/p>)?/g, '<div class="gpend">Drawing the figure…</div>');
+  return {html, graphs};
+}
+
+/* ---------- expression engine ---------- */
+let MJ = null;
+function mj() {
+  if (MJ || !window.math) return MJ;
+  MJ = math.create(math.all);
+  MJ.import({ln: x => Math.log(x), arcsin: x => Math.asin(x), arccos: x => Math.acos(x), arctan: x => Math.atan(x)}, {override: true});
+  return MJ;
+}
+function clean(s) {
+  return String(s).replace(/π/g, 'pi').replace(/θ/g, 'theta').replace(/√/g, 'sqrt').replace(/[·×]/g, '*').replace(/[−–]/g, '-')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^')
+    .replace(/\|([^|]+)\|/g, 'abs($1)')
+    .replace(/\b(sin|cos|tan|sec|csc|cot|ln|log|sqrt|arcsin|arccos|arctan|abs)\s+([a-z0-9.]+)/gi, '$1($2)');
+}
+const fcache = new Map();
+function compile(expr) {
+  const key = String(expr);
+  if (fcache.has(key)) return fcache.get(key);
+  let f = () => NaN;
+  const m = mj();
+  if (m) {
+    try {
+      const c = m.compile(clean(key));
+      f = sc => {
+        try {
+          const v = c.evaluate(sc);
+          if (typeof v === 'number') return v;
+          if (v && typeof v.re === 'number') return Math.abs(v.im) < 1e-9 ? v.re : NaN;
+          if (typeof v === 'boolean') return v ? 1 : 0;
+          return NaN;
+        } catch { return NaN; }
+      };
+    } catch {}
+  }
+  if (m) fcache.set(key, f);
+  return f;
+}
+
+/* ---------- graph renderer ---------- */
+const NAMED = {blue: '--c1', red: '--c2', green: '--c3', purple: '--c4', orange: '--c5', black: '--ink', gray: '--mut', grey: '--mut'};
+const PAL = ['--c1', '--c2', '--c3', '--c4', '--c5'];
+function colorOf(c, i) {
+  if (typeof c === 'string') {
+    const k = c.toLowerCase();
+    if (NAMED[k]) return 'var(' + NAMED[k] + ')';
+    if (/^#[0-9a-f]{3,8}$/i.test(c)) return c;
+  }
+  return 'var(' + PAL[i % PAL.length] + ')';
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function piLabel(n, k) {
+  if (n === 0) return '0';
+  const g = gcd(Math.abs(n), k); n /= g; k /= g;
+  const a = Math.abs(n), s = n < 0 ? '−' : '';
+  const num = (a === 1 ? '' : a) + 'π';
+  return k === 1 ? s + num : s + num + '/' + k;
+}
+const FN_TYPES = new Set(['function', 'area', 'riemann', 'tangent']);
+
+function makeGraph(host, spec, opt = {}) {
+  host.className = 'gwrap' + (opt.fill ? ' fill' : '');
+  host.textContent = '';
+  const title = document.createElement('div'); title.className = 'gtitle';
+  const fig = document.createElement('div'); fig.className = 'gfig';
+  const svg = document.createElementNS(NS, 'svg');
+  const ov = document.createElement('div'); ov.className = 'gov';
+  const dot = document.createElement('div'); dot.className = 'gdot';
+  const rd = document.createElement('div'); rd.className = 'grd';
+  const bar = document.createElement('div'); bar.className = 'gbar';
+  bar.innerHTML = '<button type="button" data-a="in" aria-label="Zoom in">+</button><button type="button" data-a="out" aria-label="Zoom out">−</button><button type="button" data-a="home">Reset</button>' + (opt.fill ? '' : '<button type="button" data-a="big">Expand</button>');
+  fig.append(svg, ov, dot, rd, bar);
+  host.append(title, fig);
+  let S = {}, view = null, cur = null, traceFn = null;
+
+  const num = v => typeof v === 'number' ? v : compile(v)(Object.assign({}, S.scope));
+  const pt = p => Array.isArray(p) && p.length >= 2 ? [num(p[0]), num(p[1])] : [NaN, NaN];
+  const fx = expr => { const f = compile(expr), sc = Object.assign({}, S.scope); return x => { sc.x = x; return f(sc); }; };
+
+  function computeHome() {
+    const items = S.items || [];
+    let gx = [], gy = [], fys = [];
+    const addP = p => { if (isFinite(p[0]) && isFinite(p[1])) { gx.push(p[0]); gy.push(p[1]); } };
+    let hasFn = false, hasField = false;
+    for (const it of items) {
+      const t = it.type;
+      if (FN_TYPES.has(t)) { hasFn = true; if (t !== 'function') { if (it.from != null) gx.push(num(it.from)); if (it.to != null) gx.push(num(it.to)); if (t === 'tangent') gx.push(num(it.at)); } if (it.domain) { gx.push(num(it.domain[0]), num(it.domain[1])); } }
+      else if (t === 'slopefield') hasField = true;
+      else if (t === 'parametric' || t === 'polar') {
+        const isP = t === 'polar', rng = isP ? (it.theta || [0, 2 * Math.PI]) : (it.t || [0, 2 * Math.PI]);
+        const a = num(rng[0]), b = num(rng[1]), sc = Object.assign({}, S.scope);
+        const f1 = compile(isP ? it.r : it.x), f2 = isP ? null : compile(it.y);
+        for (let i = 0; i <= 200; i++) { const v = a + (b - a) * i / 200; if (isP) { sc.theta = v; sc.t = v; const r = f1(sc); addP([r * Math.cos(v), r * Math.sin(v)]); } else { sc.t = v; addP([f1(sc), f2(sc)]); } }
+      }
+      else if (t === 'point' || t === 'text') addP(pt(it.at));
+      else if (t === 'segment' || t === 'arrow') { addP(pt(it.from)); addP(pt(it.to)); }
+      else if (t === 'polygon') (it.points || []).forEach(p => addP(pt(p)));
+      else if (t === 'rect') { const p = pt(it.at); addP(p); addP([p[0] + num(it.w), p[1] + num(it.h)]); }
+      else if (t === 'circle' || t === 'arc' || t === 'ellipse') { const c = pt(it.center), rx = num(it.rx ?? it.r), ry = num(it.ry ?? it.r); addP([c[0] - rx, c[1] - ry]); addP([c[0] + rx, c[1] + ry]); }
+      else if (t === 'angle') addP(pt(it.at));
+      else if (t === 'vline') gx.push(num(it.x));
+      else if (t === 'hline') gy.push(num(it.y));
+    }
+    gx = gx.filter(isFinite); gy = gy.filter(isFinite);
+    const pad = (a, b, f = 0.12) => { if (a === b) { a -= 1; b += 1; } const d = (b - a) * f; return [a - d, b + d]; };
+    let xr = Array.isArray(S.x) ? [num(S.x[0]), num(S.x[1])] : null;
+    let yr = Array.isArray(S.y) ? [num(S.y[0]), num(S.y[1])] : null;
+    if (!xr || !(xr[1] > xr[0])) {
+      if (gx.length) { xr = pad(Math.min(...gx), Math.max(...gx), hasFn ? 0.35 : 0.12); if (hasFn && xr[1] - xr[0] < 2) xr = pad(xr[0], xr[1], 1); }
+      else xr = hasField ? [-5, 5] : [-10, 10];
+    }
+    if (!yr || !(yr[1] > yr[0])) {
+      for (const it of items) if (FN_TYPES.has(it.type)) {
+        const f = fx(it.expr), f2 = it.expr2 ? fx(it.expr2) : null;
+        for (let i = 0; i <= 240; i++) { const x = xr[0] + (xr[1] - xr[0]) * i / 240; const y = f(x); if (isFinite(y)) fys.push(y); if (f2) { const y2 = f2(x); if (isFinite(y2)) fys.push(y2); } }
+      }
+      let lo = Infinity, hi = -Infinity;
+      if (fys.length) { fys.sort((a, b) => a - b); lo = fys[Math.floor(fys.length * 0.03)]; hi = fys[Math.ceil(fys.length * 0.97) - 1]; }
+      for (const y of gy) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      if (!isFinite(lo)) { lo = hasField ? -5 : -10; hi = hasField ? 5 : 10; }
+      else {
+        if (S.axes !== false) { if (lo > 0 && lo < (hi - lo) * 0.5) lo = 0; if (hi < 0 && -hi < (hi - lo) * 0.5) hi = 0; }
+        [lo, hi] = pad(lo, hi);
+      }
+      yr = [lo, hi];
+    }
+    return {x0: xr[0], x1: xr[1], y0: yr[0], y1: yr[1]};
+  }
+
+  function draw() {
+    const W = fig.clientWidth, H = fig.clientHeight;
+    if (!W || !H) return;
+    if (!view) view = computeHome();
+    let {x0, x1, y0, y1} = view;
+    if (S.equal) {
+      const s = Math.min(W / (x1 - x0), H / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      x0 = cx - W / s / 2; x1 = cx + W / s / 2; y0 = cy - H / s / 2; y1 = cy + H / s / 2;
+    }
+    cur = {x0, x1, y0, y1, W, H};
+    const kx = W / (x1 - x0), ky = H / (y1 - y0);
+    const X = x => (x - x0) * kx, Y = y => H - (y - y0) * ky;
+    const CL = v => Math.max(-4 * H, Math.min(5 * H, v));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.textContent = ''; ov.textContent = '';
+    traceFn = null;
+    const el = (tag, at, st) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (st) Object.assign(e.style, st); svg.append(e); return e; };
+    const lab = (px, py, text, color, pos) => {
+      if (text == null || text === '' || !isFinite(px) || !isFinite(py) || px < -30 || px > W + 30 || py < -30 || py > H + 30) return;
+      const d = document.createElement('div'); d.className = 'glab ' + (pos || 'ne');
+      d.style.left = px + 'px'; d.style.top = py + 'px'; if (color) d.style.color = color;
+      d.innerHTML = inlineRich(text); ov.append(d);
+    };
+    const narrow = W < 420;
+
+    /* grid + axes */
+    if (S.axes !== false) {
+      const isPi = S.xTicks === 'pi' || S.trig === true;
+      let xs, piK = 0;
+      if (isPi) { const ks = [1, 2, 4, 6, 12]; piK = 1; for (const k of ks) if (Math.PI / k * kx >= (narrow ? 46 : 54)) piK = k; xs = Math.PI / piK; while (xs * kx < 40) xs *= 2; }
+      else xs = niceStep((x1 - x0) / Math.max(3, W / (narrow ? 70 : 85)));
+      const ys = S.equal && !isPi ? xs : niceStep((y1 - y0) / Math.max(3, H / 60));
+      let gd = '', md = '';
+      const sub = isPi ? 1 : 5;
+      for (let v = Math.ceil(x0 / (xs / sub)) * (xs / sub); v <= x1; v += xs / sub) { const p = X(v).toFixed(1); md += `M${p} 0V${H}`; }
+      for (let v = Math.ceil(y0 / (ys / sub)) * (ys / sub); v <= y1; v += ys / sub) { const p = Y(v).toFixed(1); md += `M0 ${p}H${W}`; }
+      for (let v = Math.ceil(x0 / xs) * xs; v <= x1; v += xs) { const p = X(v).toFixed(1); gd += `M${p} 0V${H}`; }
+      for (let v = Math.ceil(y0 / ys) * ys; v <= y1; v += ys) { const p = Y(v).toFixed(1); gd += `M0 ${p}H${W}`; }
+      el('path', {d: md, fill: 'none', 'stroke-width': 1}, {stroke: 'var(--grid)'});
+      el('path', {d: gd, fill: 'none', 'stroke-width': 1}, {stroke: 'var(--line)'});
+      const ax = Math.max(0, Math.min(H, Y(0))), ay = Math.max(0, Math.min(W, X(0)));
+      el('path', {d: `M0 ${ax}H${W}M${ay} 0V${H}`, fill: 'none', 'stroke-width': 1.4}, {stroke: 'var(--mut)'});
+      const txt = (x, y, s, anchor) => { const t = el('text', {x, y, 'text-anchor': anchor, 'font-size': 11}, {fill: 'var(--mut)', fontFamily: 'Inter,sans-serif'}); t.textContent = s; };
+      const ty = ax > H - 16 ? ax - 5 : ax + 14;
+      let i0 = Math.ceil(x0 / xs);
+      for (let i = i0, v = i * xs; v <= x1; i++, v = i * xs) { if (Math.abs(v) < xs / 2) continue; const p = X(v); if (p < 12 || p > W - 12) continue; txt(p, ty, isPi ? piLabel(i, piK) : fmt(v), 'middle'); }
+      const left = ay < 30;
+      for (let v = Math.ceil(y0 / ys) * ys; v <= y1; v += ys) { if (Math.abs(v) < ys / 2) continue; const p = Y(v); if (p < 10 || p > H - 6) continue; txt(left ? ay + 5 : ay - 5, p + 4, fmt(v), left ? 'start' : 'end'); }
+      if (S.xLabel) lab(W - 6, ax, S.xLabel, 'var(--mut)', 'nw');
+      if (S.yLabel) lab(ay, 6, S.yLabel, 'var(--mut)', 'se');
+    }
+
+    /* items */
+    const legend = [];
+    let ci = 0;
+    const fnPath = (f, a, b, n) => {
+      let d = '', pen = false, prev = 0;
+      for (let i = 0; i <= n; i++) {
+        const x = a + (b - a) * i / n, y = f(x);
+        if (!isFinite(y)) { pen = false; continue; }
+        const py = Y(y);
+        if (pen && Math.abs(py - prev) > H * 1.2 && (py < 0 || py > H || prev < 0 || prev > H)) pen = false;
+        d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ' ' + CL(py).toFixed(1);
+        pen = true; prev = py;
+      }
+      return d;
+    };
+    const fillOf = (it, color) => it.fill ? (it.fill === true ? color : colorOf(it.fill, 0)) : 'none';
+    const stroke = (it, color, w) => ({stroke: color, strokeWidth: (it.width || w) + 'px', strokeDasharray: it.dashed ? '7 5' : '', fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round'});
+    const arrowHead = (p, q, color) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, s = 11;
+      el('path', {d: `M${q[0]} ${q[1]}L${q[0] - ux * s - uy * s * 0.5} ${q[1] - uy * s + ux * s * 0.5}L${q[0] - ux * s + uy * s * 0.5} ${q[1] - uy * s - ux * s * 0.5}Z`}, {fill: color});
+    };
+
+    for (const it of (S.items || [])) {
+      if (!it || typeof it !== 'object') continue;
+      const color = colorOf(it.color, it.color ? 0 : ci);
+      if (!it.color) ci++;
+      const t = it.type;
+      try {
+        if (t === 'function') {
+          const f = fx(it.expr);
+          const a = it.domain ? Math.max(x0, num(it.domain[0])) : x0, b = it.domain ? Math.min(x1, num(it.domain[1])) : x1;
+          if (b > a) el('path', {d: fnPath(f, a, b, Math.ceil(W * 1.5 * (b - a) / (x1 - x0)) + 2)}, stroke(it, color, 2.5));
+          if (!traceFn) traceFn = {f, color};
+          if (it.label) legend.push([it.label, color]);
+        } else if (t === 'parametric' || t === 'polar') {
+          const isP = t === 'polar', rng = isP ? (it.theta || [0, 2 * Math.PI]) : (it.t || [0, 2 * Math.PI]);
+          const a = num(rng[0]), b = num(rng[1]), sc = Object.assign({}, S.scope);
+          const f1 = compile(isP ? it.r : it.x), f2 = isP ? null : compile(it.y);
+          let d = '', pen = false; const n = 900;
+          for (let i = 0; i <= n; i++) {
+            const v = a + (b - a) * i / n; let px, py;
+            if (isP) { sc.theta = v; sc.t = v; const r = f1(sc); px = r * Math.cos(v); py = r * Math.sin(v); } else { sc.t = v; px = f1(sc); py = f2(sc); }
+            if (!isFinite(px) || !isFinite(py)) { pen = false; continue; }
+            d += (pen ? 'L' : 'M') + CL(X(px)).toFixed(1) + ' ' + CL(Y(py)).toFixed(1); pen = true;
+          }
+          el('path', {d}, stroke(it, color, 2.5));
+          if (it.label) legend.push([it.label, color]);
+        } else if (t === 'area') {
+          const f = fx(it.expr), g = it.expr2 != null ? fx(it.expr2) : () => 0;
+          const a = num(it.from), b = num(it.to), n = 300;
+          let top = [], bot = [];
+          for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y1v = f(x), y2v = g(x); if (isFinite(y1v) && isFinite(y2v)) { top.push(X(x).toFixed(1) + ' ' + CL(Y(y1v)).toFixed(1)); bot.unshift(X(x).toFixed(1) + ' ' + CL(Y(y2v)).toFixed(1)); } }
+          if (top.length) el('path', {d: 'M' + top.join('L') + 'L' + bot.join('L') + 'Z'}, {fill: color, fillOpacity: 0.2, stroke: 'none'});
+          if (it.label) lab(X((a + b) / 2), Y((f((a + b) / 2) + g((a + b) / 2)) / 2), it.label, color, it.pos || 'c');
+        } else if (t === 'riemann') {
+          const f = fx(it.expr), a = num(it.from), b = num(it.to), n = Math.max(1, Math.min(200, Math.round(num(it.n ?? 4)))), dx = (b - a) / n, m = it.method || 'left';
+          for (let i = 0; i < n; i++) {
+            const xl = a + i * dx, xr = xl + dx;
+            if (m === 'trap') { el('path', {d: `M${X(xl)} ${Y(0)}L${X(xl)} ${CL(Y(f(xl)))}L${X(xr)} ${CL(Y(f(xr)))}L${X(xr)} ${Y(0)}Z`}, {fill: color, fillOpacity: 0.18, stroke: color, strokeWidth: '1.2px'}); continue; }
+            const h = f(m === 'right' ? xr : m === 'mid' ? (xl + xr) / 2 : xl);
+            if (!isFinite(h)) continue;
+            const ya = Y(Math.max(0, h)), yb = Y(Math.min(0, h));
+            el('rect', {x: X(xl), y: CL(ya), width: Math.max(0, X(xr) - X(xl)), height: Math.max(0, CL(yb) - CL(ya))}, {fill: color, fillOpacity: 0.18, stroke: color, strokeWidth: '1.2px'});
+          }
+        } else if (t === 'tangent') {
+          const f = fx(it.expr), a = num(it.at), h = 1e-5, m = (f(a + h) - f(a - h)) / (2 * h), ya = f(a);
+          if (isFinite(m) && isFinite(ya)) {
+            el('path', {d: `M${X(x0)} ${CL(Y(ya + m * (x0 - a)))}L${X(x1)} ${CL(Y(ya + m * (x1 - a)))}`}, stroke(it, color, 2));
+            el('circle', {cx: X(a), cy: Y(ya), r: 4.5}, {fill: color});
+            if (it.label) lab(X(a), Y(ya), it.label, color, it.pos || 'se');
+          }
+        } else if (t === 'slopefield') {
+          const f = compile(it.dy), sc = Object.assign({}, S.scope), gap = narrow ? 24 : 28, L = gap * 0.36;
+          let d = '';
+          for (let px = gap / 2; px < W; px += gap) for (let py = gap / 2; py < H; py += gap) {
+            sc.x = x0 + px / kx; sc.y = y1 - py / ky;
+            const m = f(sc); if (!isFinite(m)) continue;
+            const vx = 1, vy = -m * ky / kx, n = Math.hypot(vx, vy);
+            d += `M${(px - vx / n * L).toFixed(1)} ${(py - vy / n * L).toFixed(1)}L${(px + vx / n * L).toFixed(1)} ${(py + vy / n * L).toFixed(1)}`;
+          }
+          el('path', {d}, {stroke: it.color ? color : 'var(--mut)', strokeWidth: '1.6px', strokeLinecap: 'round', fill: 'none'});
+          if (it.label) legend.push([it.label, it.color ? color : 'var(--mut)']);
+        } else if (t === 'point') {
+          const p = pt(it.at); if (!isFinite(p[0]) || !isFinite(p[1])) continue;
+          el('circle', {cx: X(p[0]), cy: Y(p[1]), r: it.open ? 4.5 : 5}, it.open ? {fill: 'var(--bg)', stroke: color, strokeWidth: '2.2px'} : {fill: color});
+          lab(X(p[0]), Y(p[1]), it.label, color, it.pos);
+        } else if (t === 'segment' || t === 'arrow') {
+          const p = pt(it.from), q = pt(it.to), P = [X(p[0]), Y(p[1])], Q = [X(q[0]), Y(q[1])];
+          el('path', {d: `M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`}, stroke(it, color, t === 'arrow' ? 2.2 : 2));
+          if (t === 'arrow') arrowHead(P, Q, color);
+          if (it.label != null) {
+            const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1;
+            let nx = -dy / L, ny = dx / L; if (ny > 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
+            const mx = (P[0] + Q[0]) / 2, my = (P[1] + Q[1]) / 2;
+            if (it.pos) lab(mx, my, it.label, color, it.pos); else lab(mx + nx * 14, my + ny * 14, it.label, color, 'c');
+          }
+        } else if (t === 'line') {
+          let p, m;
+          if (it.slope != null) { p = pt(it.at || [0, 0]); m = num(it.slope); } else { p = pt(it.from); const q = pt(it.to); m = (q[1] - p[1]) / (q[0] - p[0]); if (!isFinite(m)) { el('path', {d: `M${X(p[0])} 0V${H}`}, stroke(it, color, 2)); continue; } }
+          el('path', {d: `M0 ${CL(Y(p[1] + m * (x0 - p[0])))}L${W} ${CL(Y(p[1] + m * (x1 - p[0])))}`}, stroke(it, color, 2));
+          if (it.label) legend.push([it.label, color]);
+        } else if (t === 'vline') {
+          const v = X(num(it.x)); el('path', {d: `M${v} 0V${H}`}, stroke(it, color, 2));
+          if (it.label) lab(v, 8, it.label, color, it.pos || 'se');
+        } else if (t === 'hline') {
+          const v = Y(num(it.y)); el('path', {d: `M0 ${v}H${W}`}, stroke(it, color, 2));
+          if (it.label) lab(W - 8, v, it.label, color, it.pos || 'nw');
+        } else if (t === 'polygon' || t === 'rect') {
+          let ps;
+          if (t === 'rect') { const a = pt(it.at), w = num(it.w), h = num(it.h); ps = [a, [a[0] + w, a[1]], [a[0] + w, a[1] + h], [a[0], a[1] + h]]; }
+          else ps = (it.points || []).map(pt);
+          ps = ps.filter(p => isFinite(p[0]) && isFinite(p[1]));
+          if (ps.length < 2) continue;
+          const P = ps.map(p => [X(p[0]), Y(p[1])]);
+          el('path', {d: 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'}, Object.assign(stroke(it, color, 2), {fill: fillOf(it, color), fillOpacity: 0.18}));
+          const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length;
+          (it.labels || []).forEach((l, i) => { if (!P[i]) return; const dx = P[i][0] - cx, dy = P[i][1] - cy, L = Math.hypot(dx, dy) || 1; lab(P[i][0] + dx / L * 14, P[i][1] + dy / L * 14, l, 'var(--ink)', 'c'); });
+          if (it.label) lab(cx, cy, it.label, color, 'c');
+        } else if (t === 'circle' || t === 'ellipse') {
+          const c = pt(it.center), rx = num(it.rx ?? it.r), ry = num(it.ry ?? it.r);
+          el('ellipse', {cx: X(c[0]), cy: Y(c[1]), rx: Math.abs(rx * kx), ry: Math.abs(ry * ky)}, Object.assign(stroke(it, color, 2), {fill: fillOf(it, color), fillOpacity: 0.18}));
+          if (it.label) lab(X(c[0]), Y(c[1] + ry), it.label, color, it.pos || 'n');
+        } else if (t === 'arc') {
+          const c = pt(it.center), r = num(it.r), a = num(it.start ?? 0) * Math.PI / 180, b = num(it.end ?? 360) * Math.PI / 180;
+          let d = '';
+          for (let i = 0; i <= 120; i++) { const v = a + (b - a) * i / 120; d += (i ? 'L' : 'M') + X(c[0] + r * Math.cos(v)).toFixed(1) + ' ' + Y(c[1] + r * Math.sin(v)).toFixed(1); }
+          el('path', {d}, stroke(it, color, 2));
+          if (it.label) { const v = (a + b) / 2; lab(X(c[0] + r * Math.cos(v)), Y(c[1] + r * Math.sin(v)), it.label, color, it.pos || 'c'); }
+        } else if (t === 'angle') {
+          const o = pt(it.at), p1 = pt(it.p1), p2 = pt(it.p2), O = [X(o[0]), Y(o[1])];
+          const u = [X(p1[0]) - O[0], Y(p1[1]) - O[1]], w = [X(p2[0]) - O[0], Y(p2[1]) - O[1]];
+          const lu = Math.hypot(...u) || 1, lw = Math.hypot(...w) || 1, U = [u[0] / lu, u[1] / lu], V = [w[0] / lw, w[1] / lw];
+          const sc2 = it.color ? color : 'var(--ink)';
+          if (it.right) { const s = 12; el('path', {d: `M${O[0] + U[0] * s} ${O[1] + U[1] * s}L${O[0] + (U[0] + V[0]) * s} ${O[1] + (U[1] + V[1]) * s}L${O[0] + V[0] * s} ${O[1] + V[1] * s}`}, {stroke: sc2, strokeWidth: '1.5px', fill: 'none'}); }
+          else {
+            const R = 24, a1 = Math.atan2(U[1], U[0]); let a2 = Math.atan2(V[1], V[0]), da = a2 - a1;
+            while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+            let d = ''; for (let i = 0; i <= 30; i++) { const v = a1 + da * i / 30; d += (i ? 'L' : 'M') + (O[0] + R * Math.cos(v)).toFixed(1) + ' ' + (O[1] + R * Math.sin(v)).toFixed(1); }
+            el('path', {d}, {stroke: sc2, strokeWidth: '1.5px', fill: 'none'});
+          }
+          if (it.label) { const bx = U[0] + V[0], by = U[1] + V[1], L = Math.hypot(bx, by) || 1; lab(O[0] + bx / L * 38, O[1] + by / L * 38, it.label, sc2, 'c'); }
+        } else if (t === 'text') {
+          const p = pt(it.at); lab(X(p[0]), Y(p[1]), it.text ?? it.label, it.color ? color : 'var(--ink)', it.pos || 'c');
+        }
+      } catch (e) { /* skip a bad item, keep drawing the rest */ }
+    }
+    if (legend.length) {
+      const g = document.createElement('div'); g.className = 'gleg';
+      g.innerHTML = legend.map(([l, c]) => `<span><i style="background:${c}"></i>${inlineRich(l)}</span>`).join('');
+      ov.append(g);
+    }
+    dot.style.display = 'none';
+  }
+
+  /* interaction */
+  let drag = null;
+  fig.addEventListener('pointerdown', e => {
+    if (e.target.closest('.gbar') || !cur) return;
+    drag = {x: e.clientX, y: e.clientY, v: Object.assign({}, view), sx: (cur.x1 - cur.x0) / cur.W, sy: (cur.y1 - cur.y0) / cur.H};
+    try { fig.setPointerCapture(e.pointerId); } catch {}
+  });
+  fig.addEventListener('pointermove', e => {
+    if (!cur) return;
+    if (drag) {
+      const dx = (e.clientX - drag.x) * drag.sx, dy = (e.clientY - drag.y) * drag.sy;
+      view = {x0: drag.v.x0 - dx, x1: drag.v.x1 - dx, y0: drag.v.y0 + dy, y1: drag.v.y1 + dy};
+      draw(); return;
+    }
+    if (e.pointerType === 'touch') return;
+    const r = fig.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const x = cur.x0 + px / cur.W * (cur.x1 - cur.x0);
+    if (traceFn) {
+      const y = traceFn.f(x);
+      if (isFinite(y)) {
+        const ty = cur.H - (y - cur.y0) / (cur.y1 - cur.y0) * cur.H;
+        if (ty >= 0 && ty <= cur.H) { dot.style.display = 'block'; dot.style.left = px + 'px'; dot.style.top = ty + 'px'; dot.style.borderColor = traceFn.color; rd.textContent = `(${fmt(x)}, ${fmt(y)})`; return; }
+      }
+      dot.style.display = 'none';
+    }
+    rd.textContent = `(${fmt(x)}, ${fmt(cur.y1 - py / cur.H * (cur.y1 - cur.y0))})`;
+  });
+  const endDrag = () => { drag = null; };
+  fig.addEventListener('pointerup', endDrag);
+  fig.addEventListener('pointercancel', endDrag);
+  fig.addEventListener('pointerleave', () => { if (!drag) { rd.textContent = ''; dot.style.display = 'none'; } });
+  const zoom = (f, fx0, fy0) => {
+    if (!view || !cur) return;
+    const cx = fx0 ?? (view.x0 + view.x1) / 2, cy = fy0 ?? (view.y0 + view.y1) / 2;
+    view = {x0: cx - (cx - view.x0) * f, x1: cx + (view.x1 - cx) * f, y0: cy - (cy - view.y0) * f, y1: cy + (view.y1 - cy) * f};
+    draw();
+  };
+  if (opt.wheel) fig.addEventListener('wheel', e => {
+    e.preventDefault(); if (!cur) return;
+    const r = fig.getBoundingClientRect();
+    const mx = cur.x0 + (e.clientX - r.left) / cur.W * (cur.x1 - cur.x0), my = cur.y1 - (e.clientY - r.top) / cur.H * (cur.y1 - cur.y0);
+    zoom(Math.exp(e.deltaY * 0.0015), mx, my);
+  }, {passive: false});
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'in') zoom(0.7); else if (a === 'out') zoom(1 / 0.7);
+    else if (a === 'home') { view = null; draw(); }
+    else if (a === 'big') { const on = host.classList.toggle('big'); b.textContent = on ? 'Close' : 'Expand'; }
+  });
+  host.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('big')) { host.classList.remove('big'); const b = bar.querySelector('[data-a=big]'); if (b) b.textContent = 'Expand'; } });
+  const ro = new ResizeObserver(() => draw()); ro.observe(fig);
+
+  function update(ns, keepView) {
+    S = ns || {};
+    if (S.title) { title.innerHTML = inlineRich(S.title); title.hidden = false; } else title.hidden = true;
+    if (!opt.fill) { const h = +S.height || (S.axes === false ? 300 : 340); fig.style.height = Math.max(200, Math.min(560, h)) + 'px'; }
+    if (!keepView) view = null;
+    draw();
+  }
+  update(spec);
+  return {update};
+}
+
+/* ---------- tutor ---------- */
+let busy = false, ctl = null;
+const configured = /^https:\/\//.test(API_URL);
+let subject = store.get('cw.math.subject', 'general'), mode = 'explain', pendingImg = null, imgOK = true;
+let turns = store.get('cw.calc.turns', []);
+if (!Array.isArray(turns)) turns = [];
+const msgs = $('#msgs'), feed = $('#feed'), q = $('#q'), sendBtn = $('#sendBtn'), banner = $('#banner');
+const gcache = new Map();
+
+const ERR = {
+  signin_required: 'Please sign in again to keep going.',
+  daily_limit: 'The free tutor has used up today\'s limit. It resets every night, so please try again tomorrow. The Grapher still works.',
+  slow_down: 'You\'re asking fast! Wait a minute, then try again.',
+  busy: 'The tutor is busy right now. Try again in a minute.',
+  forbidden: 'This tutor only works on the Curious Works website.',
+  config: 'The tutor isn\'t set up correctly yet.',
+  too_big: 'That photo or conversation is too large. Try a smaller photo or start a new chat.',
+  bad_request: 'That question couldn\'t be sent. Try rephrasing it or start a new chat.',
+  empty: 'No answer came back. Try asking a little differently.',
+  network: 'Couldn\'t reach the tutor. Check your internet connection and try again.',
+  upstream: 'Something went wrong while answering. Try again.'
+};
+const SETUP_MSG = 'Setup needed: paste your Cloudflare Worker address into API_URL at the top of the script in this page. The Grapher works without it.';
+function save() { store.set('cw.calc.turns', turns.slice(-40).map(t => ({role: t.role, content: t.content}))); }
+function setHello() { $('#hello').hidden = turns.length > 0; }
+function scrollEnd(force) { const near = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 160; if (force || near) feed.scrollTop = feed.scrollHeight; }
+
+function addUser(text, imgUrl) {
+  const m = document.createElement('div'); m.className = 'msg user';
+  const b = document.createElement('div'); b.className = 'bub';
+  if (imgUrl) { const i = document.createElement('img'); i.src = imgUrl; i.alt = 'Attached problem'; b.append(i); }
+  b.append(document.createTextNode(text));
+  m.append(b); msgs.append(m);
+}
+function addAnswer() {
+  const m = document.createElement('div'); m.className = 'msg';
+  const a = document.createElement('div'); a.className = 'ans';
+  m.append(a); msgs.append(m);
+  return {m, a};
+}
+function paint(a, text, key) {
+  const {html, graphs} = renderMarkdown(text);
+  a.innerHTML = html;
+  a.querySelectorAll('.gph').forEach(ph => {
+    const src = graphs[+ph.dataset.g] || '', k = key + '|' + src;
+    let host = gcache.get(k);
+    if (!host) {
+      host = document.createElement('div');
+      try { makeGraph(host, JSON.parse(src)); }
+      catch { host.className = 'gerr'; host.textContent = 'This figure couldn\'t be drawn. Ask again and it will try a new one.'; }
+      gcache.set(k, host);
+    }
+    ph.replaceWith(host);
+  });
+}
+function addActs(m, text) {
+  const d = document.createElement('div'); d.className = 'acts';
+  const c = document.createElement('button'); c.type = 'button'; c.textContent = 'Copy text';
+  c.onclick = async () => { try { await navigator.clipboard.writeText(text.replace(/```graph[\s\S]*?```/g, '[figure]')); c.textContent = 'Copied'; } catch { c.textContent = 'Copy blocked'; } setTimeout(() => c.textContent = 'Copy text', 1500); };
+  d.append(c); m.append(d);
+}
+function restore() {
+  msgs.textContent = '';
+  turns.forEach((t, i) => {
+    if (t.role === 'user') addUser(t.content.replace(/^\[Help style:[^\]]*\]\s*/, ''));
+    else { const {m, a} = addAnswer(); paint(a, t.content, 't' + i); addActs(m, t.content); }
+  });
+  setHello(); scrollEnd(true);
+}
+
+function setBusy(on) {
+  busy = on;
+  sendBtn.textContent = on ? 'Stop' : 'Ask';
+  sendBtn.classList.toggle('stop', on);
+  sendBtn.type = on ? 'button' : 'submit';
+}
+
+async function toJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function send(raw) {
+  if (busy) return;
+  const text = (raw ?? q.value).trim();
+  if (!text && !pendingImg) return;
+  if (!configured) { banner.hidden = false; banner.textContent = SETUP_MSG; return; }
+  if (!profile) { showGate(); return; }
+  const shown = text || 'Please help me with the problem in this photo.';
+  const img = pendingImg;
+  turns.push({role: 'user', content: shown + (img ? '\n\n(I attached a photo of the problem.)' : '')});
+  addUser(shown, img ? URL.createObjectURL(img) : null);
+  q.value = ''; autoGrow(); clearImg(); setHello(); scrollEnd(true);
+  const idx = turns.length;
+  const {m, a} = addAnswer();
+  a.innerHTML = '<div class="think">Thinking…</div>';
+  scrollEnd(true);
+  const hist = turns.slice(-14).map(t => ({role: t.role, content: t.content}));
+  ctl = new AbortController(); setBusy(true);
+  let latest = '', raf = 0;
+  const paintSoon = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(a, latest, 't' + idx); scrollEnd(); }); };
+  try {
+    const payload = {subject, mode, grade: profile && profile.grade, userId: profile && profile.id, messages: hist};
+    if (img) payload.image = {mime: 'image/jpeg', data: await toJpeg(img)};
+    const res = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload), signal: ctl.signal});
+    if (!res.ok) { let j = {}; try { j = await res.json(); } catch {} throw {code: j.error || 'upstream', message: j.message}; }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      latest += dec.decode(value, {stream: true});
+      if (latest.trim()) paintSoon();
+    }
+    latest += dec.decode();
+    cancelAnimationFrame(raf); raf = 0;
+    if (!latest.trim()) throw {code: 'empty'};
+    paint(a, latest, 't' + idx);
+    turns.push({role: 'assistant', content: latest});
+    addActs(m, latest);
+  } catch (e) {
+    cancelAnimationFrame(raf); raf = 0;
+    const aborted = e && e.name === 'AbortError';
+    const kept = latest.trim() ? latest : '';
+    if (kept) { paint(a, kept, 't' + idx); turns.push({role: 'assistant', content: kept}); } else a.textContent = '';
+    if (aborted) { if (!kept) m.remove(); }
+    else {
+      const n = document.createElement('div'); n.className = 'err';
+      const code = e instanceof TypeError ? 'network' : (e && e.code) || 'upstream';
+      n.textContent = (code === 'config' && e.message) || ERR[code] || (e && e.message) || ERR.upstream;
+      if (!kept) a.replaceWith(n); else m.append(n);
+      if (code === 'signin_required') { profile = null; store.set('cw.math.user', null); showGate(); }
+    }
+  } finally {
+    setBusy(false); ctl = null; save(); scrollEnd();
+  }
+}
+
+/* composer */
+function autoGrow() { q.style.height = 'auto'; q.style.height = Math.min(180, q.scrollHeight) + 'px'; }
+q.addEventListener('input', autoGrow);
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+$('#form').addEventListener('submit', e => { e.preventDefault(); send(); });
+sendBtn.addEventListener('click', e => { if (busy) { e.preventDefault(); ctl && ctl.abort(); } });
+const KEYS = [['a/b', '/'], ['×', '×'], ['÷', '÷'], ['°', '°'], ['≠', '≠'], ['∫', '∫ '], ['d/dx', 'd/dx '], ['lim', 'lim x→ '], ['√', '√('], ['x²', '^2'], ['xⁿ', '^'], ['π', 'π'], ['θ', 'θ'], ['∞', '∞'], ['e^x', 'e^'], ['ln', 'ln('], ['Σ', 'Σ '], ['→', '→'], ['≤', '≤'], ['≥', '≥'], ['dy/dx', 'dy/dx'], ['f′', "f'(x)"]];
+$('#keys').innerHTML = KEYS.map((k, i) => `<button type="button" data-k="${i}">${esc(k[0])}</button>`).join('');
+$('#keys').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ins = KEYS[+b.dataset.k][1], s = q.selectionStart ?? q.value.length, en = q.selectionEnd ?? s;
+  q.value = q.value.slice(0, s) + ins + q.value.slice(en);
+  q.focus(); q.selectionStart = q.selectionEnd = s + ins.length; autoGrow();
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+$('#newChat').addEventListener('click', () => { if (busy && ctl) ctl.abort(); turns = []; gcache.clear(); save(); restore(); q.focus(); });
+
+/* photo */
+$('#attach').addEventListener('click', () => {
+  $('#file').click();
+});
+$('#file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) setImg(f); });
+document.addEventListener('paste', e => { if (!imgOK) return; const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) setImg(f); });
+function setImg(f) {
+  pendingImg = f;
+  const row = $('#chipRow'); row.textContent = '';
+  const c = document.createElement('div'); c.className = 'chip';
+  const i = document.createElement('img'); i.src = URL.createObjectURL(f); i.alt = '';
+  const s = document.createElement('span'); s.textContent = 'Photo attached';
+  const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove photo'); x.onclick = clearImg;
+  c.append(i, s, x); row.append(c); q.focus();
+}
+function clearImg() { pendingImg = null; $('#chipRow').textContent = ''; }
+
+/* subjects, starters and topics */
+const SUBJ = [
+  {id: 'general', name: 'Any math', ph: 'Type any math question…', starts: [
+    ['Fractions', 'What is 3/4 + 2/3? Show me with a picture.'],
+    ['Equations', 'Solve 3(x − 4) = 2x + 5 and check the answer.'],
+    ['Geometry', 'A right triangle has legs 6 and 8. How long is the hypotenuse? Draw it.'],
+    ['Graphing', 'Graph y = x² − 4 and find where it crosses the x-axis.']],
+    topics: ['Fractions', 'Percents', 'Solving equations', 'Graphing lines', 'Area & volume', 'Exponents', 'Quadratics', 'Probability']},
+  {id: 'prealgebra', name: 'Pre-Algebra', ph: 'e.g. What is 2/3 of 45?', starts: [
+    ['Fractions', 'What is 3/4 + 2/3? Show me with a picture.'],
+    ['Percents', 'A $40 shirt is 25% off. What is the sale price?'],
+    ['Integers', 'Show −3 + 7 and −5 − 2 on a number line.'],
+    ['Equations', 'Solve 2x + 5 = 17 step by step.']],
+    topics: ['Fractions', 'Decimals', 'Percents', 'Ratios & proportions', 'Integers', 'Order of operations', 'One-step equations', 'Area & perimeter']},
+  {id: 'algebra1', name: 'Algebra 1', ph: 'e.g. Solve 4x − 7 = 2x + 9', starts: [
+    ['Lines', 'Graph y = 2x − 3 and explain the slope and y-intercept.'],
+    ['Systems', 'Solve y = x + 1 and y = −2x + 7. Show where they meet on a graph.'],
+    ['Factoring', 'Factor x² + 5x + 6 and explain how you found it.'],
+    ['Word problem', 'A phone plan costs $20 plus $0.10 per text. Write and graph the equation.']],
+    topics: ['Linear equations', 'Slope', 'Systems of equations', 'Inequalities', 'Exponent rules', 'Factoring', 'Quadratic formula', 'Functions']},
+  {id: 'geometry', name: 'Geometry', ph: 'e.g. Find the area of a circle with radius 5', starts: [
+    ['Pythagorean theorem', 'A ladder 13 ft long reaches 12 ft up a wall. How far is its base from the wall? Draw it.'],
+    ['Angles', 'Two parallel lines are cut by a transversal and one angle is 65°. Find the others with a diagram.'],
+    ['Similar triangles', 'Explain similar triangles with a picture and a practice problem.'],
+    ['Volume', 'Find the volume of a cylinder with radius 3 and height 10. Sketch it.']],
+    topics: ['Angle relationships', 'Triangle congruence', 'Similar triangles', 'Pythagorean theorem', 'Circles', 'Area & volume', 'Transformations', 'Proofs']},
+  {id: 'algebra2', name: 'Algebra 2', ph: 'e.g. Solve 2^(x+1) = 32', starts: [
+    ['Logs', 'Solve log₂(x) + log₂(x − 2) = 3.'],
+    ['Transformations', 'How does y = (x − 2)² + 3 compare to y = x²? Graph both.'],
+    ['Complex numbers', 'Simplify (3 + 2i)(1 − 4i).'],
+    ['Exponential growth', 'A town of 5,000 grows 3% per year. When does it reach 8,000? Graph it.']],
+    topics: ['Function transformations', 'Polynomials', 'Rational expressions', 'Exponential functions', 'Logarithms', 'Complex numbers', 'Sequences & series', 'Radicals']},
+  {id: 'trig', name: 'Trigonometry', ph: 'e.g. Find sin(150°) exactly', starts: [
+    ['Unit circle', 'Explain the unit circle and why sin(30°) = 1/2. Draw it.'],
+    ['Graphs', 'Graph y = 2 sin(3x) and explain amplitude and period.'],
+    ['Law of sines', 'In a triangle, A = 40°, B = 60° and a = 10. Find b with a diagram.'],
+    ['Identities', 'Prove that sin²θ + cos²θ = 1 using the unit circle.']],
+    topics: ['Unit circle', 'Radians', 'SOH-CAH-TOA', 'Trig graphs', 'Identities', 'Inverse trig', 'Law of sines & cosines', 'Trig equations']},
+  {id: 'precalc', name: 'Precalculus', ph: 'e.g. Find the inverse of f(x) = (2x + 1)/(x − 3)', starts: [
+    ['Rational functions', 'Graph f(x) = (x + 1)/(x − 2) with its asymptotes.'],
+    ['Polar', 'Graph r = 2 + 2cos θ and describe the shape.'],
+    ['Conics', 'Graph the ellipse x²/9 + y²/4 = 1 and label its features.'],
+    ['Limits', 'What does the limit of (x² − 1)/(x − 1) as x → 1 mean? Show it on a graph.']],
+    topics: ['Functions & inverses', 'Rational functions', 'Exponentials & logs', 'Trigonometry', 'Vectors', 'Polar & parametric', 'Conic sections', 'Intro to limits']},
+  {id: 'calcab', name: 'AP Calculus AB', ph: 'e.g. Find dy/dx if y = x² sin(3x)', starts: [
+    ['Area', 'Find the area between y = x + 2 and y = x². Show the region.'],
+    ['Related rates', 'A 10 ft ladder slides down a wall. The bottom moves away at 2 ft/s. How fast is the top falling when the bottom is 6 ft from the wall? Draw it.'],
+    ['Concept', 'Explain the Mean Value Theorem with a picture.'],
+    ['FRQ practice', 'Give me a non-calculator FRQ on particle motion, one part at a time.']],
+    topics: ['Limits & continuity', 'Derivative rules', 'Implicit differentiation', 'Optimization', 'Riemann sums', 'Fundamental Theorem', 'u-substitution', 'Slope fields']},
+  {id: 'calcbc', name: 'AP Calculus BC', ph: 'e.g. Does Σ 1/n² converge?', starts: [
+    ['Series', 'Does the series Σ (−1)ⁿ / n converge absolutely, conditionally, or diverge?'],
+    ['Taylor', 'Find the 3rd-degree Taylor polynomial for eˣ at x = 0 and graph it with eˣ.'],
+    ['Polar area', 'Find the area inside r = 2 + 2cos θ. Draw the region.'],
+    ['Volume', 'Find the volume when the region under y = √x from 0 to 4 is revolved around the x-axis. Sketch a disk.']],
+    topics: ['Series tests', 'Taylor series', 'Parametric & polar', 'Vector motion', 'Integration by parts', 'Partial fractions', 'Euler\'s method', 'Logistic growth']},
+  {id: 'stats', name: 'Statistics', ph: 'e.g. Find P(Z < 1.5)', starts: [
+    ['Normal curve', 'Heights are normal with mean 64 in and SD 3 in. What percent are taller than 70 in? Shade it.'],
+    ['Probability', 'Two dice are rolled. What is the probability the sum is 7?'],
+    ['Confidence interval', 'Explain a 95% confidence interval in plain words with an example.'],
+    ['Regression', 'What do slope and r² mean in a regression line? Give an example.']],
+    topics: ['Describing data', 'Probability', 'Normal distribution', 'Binomial distribution', 'Sampling', 'Confidence intervals', 'Hypothesis tests', 'Regression']},
+  {id: 'college', name: 'College math', ph: 'e.g. Find the eigenvalues of [[2,1],[1,2]]', starts: [
+    ['Multivariable', 'Find the gradient of f(x, y) = x²y + y³ and explain what it means.'],
+    ['Linear algebra', 'Find the eigenvalues and eigenvectors of [[2, 1], [1, 2]].'],
+    ['Differential equations', 'Solve dy/dx = 2y with y(0) = 3 and draw the slope field.'],
+    ['Discrete', 'Prove that 1 + 2 + … + n = n(n + 1)/2 by induction.']],
+    topics: ['Partial derivatives', 'Multiple integrals', 'Matrices', 'Eigenvalues', 'Differential equations', 'Proofs', 'Combinatorics', 'Vector calculus']}
+];
+const subjOf = id => SUBJ.find(x => x.id === id) || SUBJ[0];
+if (!SUBJ.some(x => x.id === subject)) subject = 'general';
+$('#subjChips').innerHTML = SUBJ.map(x => `<button type="button" data-id="${x.id}" aria-pressed="false">${esc(x.name)}</button>`).join('');
+$('#subj').innerHTML = SUBJ.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+function setSubject(id) {
+  subject = subjOf(id).id; store.set('cw.math.subject', subject);
+  const S = subjOf(subject);
+  document.querySelectorAll('#subjChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === subject));
+  $('#subj').value = subject;
+  q.placeholder = S.ph;
+  $('#starts').innerHTML = S.starts.map((s, i) => `<button type="button" data-s="${i}"><b>${esc(s[0])}</b>${esc(s[1])}</button>`).join('');
+  $('#topics').innerHTML = S.topics.map((t, i) => `<button type="button" data-t="${i}">${esc(t)}</button>`).join('');
+}
+$('#subjChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setSubject(b.dataset.id); q.focus(); } });
+$('#subj').addEventListener('change', e => setSubject(e.target.value));
+$('#starts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) send(subjOf(subject).starts[+b.dataset.s][1]); });
+$('#topics').addEventListener('click', e => { const b = e.target.closest('button'); if (b) send('Teach me ' + subjOf(subject).topics[+b.dataset.t].toLowerCase() + ': the key idea, one worked example, and a practice problem for me.'); });
+setSubject(subject);
+
+/* sign-in */
+const GRADES = ['5th or below', '6th', '7th', '8th', '9th', '10th', '11th', '12th', 'College', 'Teacher or parent', 'Other'];
+let profile = store.get('cw.math.user', null);
+if (!profile || !profile.id || !profile.name) profile = null;
+$('#gGrade').insertAdjacentHTML('beforeend', GRADES.map(g => `<option>${esc(g)}</option>`).join(''));
+function newId() { try { return crypto.randomUUID(); } catch { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } }
+function paintWho() {
+  const w = $('#who'); w.textContent = '';
+  if (!profile) return;
+  w.append('Signed in as ' + profile.name + ' · ');
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sign out';
+  b.onclick = () => { profile = null; store.set('cw.math.user', null); turns = []; gcache.clear(); save(); restore(); paintWho(); showGate(); };
+  w.append(b, '. ');
+  $('#hi').textContent = 'Hi ' + profile.name + '! Ask any math question. Get it written out and drawn.';
+}
+function showGate() { $('#gate').hidden = false; setTimeout(() => $('#gName').focus(), 50); }
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#gName').value.replace(/\s+/g, ' ').trim(), grade = $('#gGrade').value;
+  if (!name) { $('#gErr').textContent = 'Please type your first name or a nickname.'; return; }
+  if (!grade) { $('#gErr').textContent = 'Please choose your grade.'; return; }
+  if (!configured) { $('#gErr').textContent = SETUP_MSG; return; }
+  const p = {id: newId(), name, grade};
+  $('#gGo').disabled = true; $('#gErr').textContent = '';
+  try {
+    const r = await fetch(new URL('signin', API_URL.replace(/\/?$/, '/')), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(p)});
+    if (!r.ok) { let j = {}; try { j = await r.json(); } catch {} throw {code: j.error}; }
+    profile = p; store.set('cw.math.user', p);
+    $('#gate').hidden = true; paintWho(); q.focus();
+  } catch (err) {
+    $('#gErr').textContent = ERR[err && err.code] || (err instanceof TypeError ? ERR.network : 'Couldn\'t sign in. Try again.');
+  } finally { $('#gGo').disabled = false; }
+});
+if (profile) paintWho(); else showGate();
+
+/* ---------- grapher ---------- */
+const GCOL = ['blue', 'red', 'green', 'purple', 'orange'];
+let rows = store.get('cw.calc.rows', null);
+if (!Array.isArray(rows) || !rows.length) rows = [{text: 'y = x^3 - 3x', color: 'blue', on: true}, {text: 'd/dx(x^3 - 3x)', color: 'red', on: true}, {text: 'y = a*sin(x)', color: 'green', on: true}, {text: '(1, -2)', color: 'purple', on: true}];
+let sliders = store.get('cw.calc.sliders', {});
+if (!sliders || typeof sliders !== 'object') sliders = {};
+let grapher = null;
+const KNOWN = new Set(['x', 'y', 't', 'theta', 'r', 'pi', 'e', 'i', 'E', 'PI', 'Infinity']);
+
+function splitTop(s) { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && d === 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(x => x.trim()); }
+function parseRow(text) {
+  let s = String(text).trim(); if (!s) return null;
+  let m;
+  if ((m = s.match(/^(?:dy\/dx|y')\s*=\s*(.+)$/i))) return {kind: 'field', lhs: '\\dfrac{dy}{dx}=', exprs: [m[1]], item: {type: 'slopefield', dy: m[1]}};
+  if ((m = s.match(/^r\s*(?:\(\s*(?:θ|theta)\s*\))?\s*=\s*(.+)$/i))) return {kind: 'polar', lhs: 'r=', exprs: [m[1]], item: {type: 'polar', r: m[1], theta: [0, 2 * Math.PI]}};
+  if ((m = s.match(/^x\s*=\s*(.+)$/i)) && !/\by\b/.test(m[1])) return {kind: 'vline', lhs: 'x=', exprs: [m[1]], item: {type: 'vline', x: m[1]}};
+  if (s.startsWith('(') && s.endsWith(')')) {
+    const parts = splitTop(s.slice(1, -1));
+    if (parts.length === 2) {
+      if (/\bt\b/.test(s)) return {kind: 'param', paren: true, exprs: parts, item: {type: 'parametric', x: parts[0], y: parts[1], t: [0, 2 * Math.PI]}};
+      return {kind: 'point', paren: true, exprs: parts, item: {type: 'point', at: parts}};
+    }
+  }
+  if ((m = s.match(/^(?:y\s*=\s*)?d\/dx\s*\((.+)\)$/i))) {
+    const M = mj(); let d = 'NaN';
+    try { d = M.derivative(clean(m[1]), 'x').toString(); } catch {}
+    return {kind: 'fn', lhs: "y=\\dfrac{d}{dx}", wrap: true, exprs: [m[1]], item: {type: 'function', expr: d}};
+  }
+  const lhs = s.match(/^(y|[a-zA-Z]\s*\(\s*x\s*\))\s*=\s*/);
+  const e = lhs ? s.slice(lhs[0].length) : s;
+  return {kind: 'fn', lhs: (lhs ? lhs[1].replace(/\s/g, '') : 'y') + '=', exprs: [e], item: {type: 'function', expr: e}};
+}
+function rowTex(p) {
+  const M = mj(); if (!M) return '';
+  try {
+    const t = p.exprs.map(e => M.parse(clean(e)).toTex({parenthesis: 'auto', implicit: 'hide'}));
+    if (p.paren) return '\\left(' + t.join(',\\ ') + '\\right)';
+    return (p.lhs || '') + (p.wrap ? '\\left[' + t[0] + '\\right]' : t[0]);
+  } catch { return null; }
+}
+function freeSymbols(p) {
+  const M = mj(), out = new Set(); if (!M) return out;
+  for (const e of p.exprs) {
+    try {
+      M.parse(clean(e)).traverse((n, path, parent) => {
+        if (n.isSymbolNode && !(parent && parent.isFunctionNode && path === 'fn') && !KNOWN.has(n.name) && typeof M[n.name] !== 'function') out.add(n.name);
+      });
+    } catch {}
+  }
+  if (p.kind === 'point') { out.delete('x'); }
+  return out;
+}
+
+function renderRows() {
+  const box = $('#rows'); box.textContent = '';
+  rows.forEach((r, i) => {
+    const d = document.createElement('div'); d.className = 'row';
+    const dotB = document.createElement('button'); dotB.type = 'button'; dotB.className = 'dot' + (r.on ? '' : ' off');
+    dotB.style.color = colorOf(r.color, i); dotB.innerHTML = '<i></i>'; dotB.setAttribute('aria-label', r.on ? 'Hide' : 'Show');
+    dotB.onclick = () => { r.on = !r.on; renderRows(); refresh(); };
+    const inp = document.createElement('input'); inp.value = r.text; inp.setAttribute('aria-label', 'Expression ' + (i + 1)); inp.spellcheck = false; inp.autocomplete = 'off';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Delete expression');
+    x.onclick = () => { rows.splice(i, 1); renderRows(); refresh(); };
+    const pv = document.createElement('div'); pv.className = 'pv';
+    const showPv = () => { const p = parseRow(r.text); const t = p ? rowTex(p) : ''; pv.innerHTML = t === null ? '<span style="color:var(--red);font-size:13px">Check this expression</span>' : (t ? tex(t, false) : ''); };
+    inp.addEventListener('input', () => { r.text = inp.value; showPv(); refresh(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rows.splice(i + 1, 0, {text: '', color: GCOL[(rows.length) % 5], on: true}); renderRows(); refresh(); const ins = $('#rows').querySelectorAll('input'); ins[i + 1] && ins[i + 1].focus(); } });
+    showPv();
+    d.append(dotB, inp, x, pv); box.append(d);
+  });
+}
+function renderSliders(names) {
+  const box = $('#sliders');
+  const have = [...box.querySelectorAll('.sl')].map(s => s.dataset.n).join(',');
+  if (have === names.join(',')) return;
+  box.textContent = '';
+  for (const n of names) {
+    if (!sliders[n]) sliders[n] = {v: 1, min: -10, max: 10};
+    const s = sliders[n];
+    const d = document.createElement('div'); d.className = 'sl'; d.dataset.n = n;
+    const b = document.createElement('b'); b.textContent = n;
+    const rg = document.createElement('input'); rg.type = 'range'; rg.min = s.min; rg.max = s.max; rg.step = 0.01; rg.value = s.v; rg.setAttribute('aria-label', 'Value of ' + n);
+    const nb = document.createElement('input'); nb.type = 'number'; nb.step = 0.1; nb.value = s.v; nb.setAttribute('aria-label', n + ' value');
+    rg.oninput = () => { s.v = +rg.value; nb.value = (+rg.value).toFixed(2); refresh(true); };
+    nb.oninput = () => { if (nb.value === '' || !isFinite(+nb.value)) return; s.v = +nb.value; if (s.v < s.min) { s.min = Math.floor(s.v); rg.min = s.min; } if (s.v > s.max) { s.max = Math.ceil(s.v); rg.max = s.max; } rg.value = s.v; refresh(true); };
+    d.append(b, rg, nb); box.append(d);
+  }
+}
+function refresh(fromSlider) {
+  const items = [], names = new Set();
+  rows.forEach((r, i) => {
+    const p = parseRow(r.text); if (!p) return;
+    if (!fromSlider) freeSymbols(p).forEach(n => names.add(n));
+    if (r.on) items.push(Object.assign({}, p.item, {color: r.color || GCOL[i % 5]}));
+  });
+  if (!fromSlider) renderSliders([...names].sort());
+  const scope = {}; for (const n in sliders) scope[n] = sliders[n].v;
+  const spec = {x: [-10, 10], y: [-7, 7], equal: true, items, scope};
+  if (!grapher) grapher = makeGraph($('#sheet').appendChild(document.createElement('div')), spec, {fill: true, wheel: true});
+  else grapher.update(spec, true);
+  store.set('cw.calc.rows', rows); store.set('cw.calc.sliders', sliders);
+}
+$('#addRow').addEventListener('click', () => { rows.push({text: '', color: GCOL[rows.length % 5], on: true}); renderRows(); const ins = $('#rows').querySelectorAll('input'); ins[ins.length - 1].focus(); });
+
+/* tabs */
+function showTab(g) {
+  $('#tutor').hidden = g; $('#grapher').hidden = !g;
+  $('#tabTutor').setAttribute('aria-pressed', !g); $('#tabGraph').setAttribute('aria-pressed', g);
+  $('#newChat').hidden = g;
+  if (g && !grapher) { renderRows(); refresh(); }
+  try { history.replaceState(null, '', g ? '#grapher' : '#tutor'); } catch {}
+}
+$('#tabTutor').addEventListener('click', () => showTab(false));
+$('#tabGraph').addEventListener('click', () => showTab(true));
+
+/* theme (shared with the rest of curiousworks.me) */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.2 19.8l1.8-1.8M18 6l1.8-1.8"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11Z"/></svg>';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const mk = document.querySelector('.brand .mk'), wm = document.querySelector('.brand .wm');
+  if (mk) mk.src = t === 'light' ? 'assets/logo-mark-light.png' : 'assets/logo-mark.png';
+  if (wm) wm.src = t === 'light' ? 'assets/wordmark-light.png' : 'assets/wordmark.png';
+  const b = $('#themeBtn'); b.innerHTML = t === 'light' ? MOON : SUN; b.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+  try { localStorage.setItem('cw_theme', t); } catch {}
+}
+applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+$('#themeBtn').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
+
+/* boot */
+makeGraph($('#demo'), {title: 'Example: $y=x^2-4$ crosses the $x$-axis at $x=-2$ and $x=2$', x: [-4.5, 4.5], y: [-5, 6], height: 230, items: [
+  {type: 'function', expr: 'x^2 - 4', color: 'blue', label: '$y=x^2-4$'},
+  {type: 'point', at: [-2, 0], color: 'red', label: '$(-2,0)$', pos: 'nw'},
+  {type: 'point', at: [2, 0], color: 'red', label: '$(2,0)$', pos: 'ne'},
+  {type: 'point', at: [0, -4], color: 'green', label: 'vertex $(0,-4)$', pos: 'e'}
+]});
+restore();
+if (location.hash === '#grapher') showTab(true);
+if (!window.katex || !window.math) { banner.hidden = false; banner.textContent = 'Some math libraries didn\'t load. Check your connection and reload.'; }
+
+if (!configured) { banner.hidden = false; banner.textContent = SETUP_MSG; }
+}
+</script>
+</body>
+</html>

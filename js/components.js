@@ -7,7 +7,7 @@ const CW_NAV_LINKS = [
   { href: 'about.html', label: 'About Us' },
   { href: 'courses.html', label: 'Courses' },
   { href: 'impact.html', label: 'Impact' },
-  { href: 'calculus.html', label: 'Calc Tutor' },
+  { href: 'math.html', label: 'Math Tutor' },
   { href: 'join.html', label: 'Join Us' },
   { href: 'contact.html', label: 'Contact' }
 ];
@@ -120,7 +120,7 @@ function cwFooterTemplate() {
             '<li><a href="about.html">About Us</a></li>' +
             '<li><a href="courses.html">Courses</a></li>' +
             '<li><a href="impact.html">Impact</a></li>' +
-            '<li><a href="calculus.html">AP Calculus Tutor</a></li>' +
+            '<li><a href="math.html">Math Tutor</a></li>' +
             '<li><a href="join.html">Join Us</a></li>' +
           '</ul>' +
         '</div>' +
